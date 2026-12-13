@@ -35,7 +35,7 @@ const defaultSchemes = [
     });
     await page.goto(url);
     assert.equal(await page.title(), "СИЛА. Конструктор тренировок");
-    assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute("content"), "Сила");
+    assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute("content"), "СИЛА");
     assert.equal(await page.locator('link[rel="apple-touch-icon"]').count(), 1);
     assert.equal(await page.locator(".offline-badge").count(), 0);
     console.log("PASS: browser title, home-screen branding and removal of offline badge");

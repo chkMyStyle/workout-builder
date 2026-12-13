@@ -33,8 +33,8 @@ test("Browser and home-screen branding uses local versioned icons and stays with
     assert.equal(url.searchParams.get("v"), crypto.createHash("sha256").update(data).digest("hex").slice(0, 12));
     return data;
   };
-  assert.match(html, /name="application-name" content="Сила"/);
-  assert.match(html, /name="apple-mobile-web-app-title" content="Сила"/);
+  assert.match(html, /name="application-name" content="СИЛА"/);
+  assert.match(html, /name="apple-mobile-web-app-title" content="СИЛА"/);
   assert.doesNotMatch(html, /Работает офлайн|offline-badge/);
   const iconLinks = [...html.matchAll(/<link rel="(icon|apple-touch-icon|manifest)"[^>]*href="([^"]+)"[^>]*>/g)];
   assert.equal(iconLinks.length, 4);
@@ -47,8 +47,8 @@ test("Browser and home-screen branding uses local versioned icons and stays with
     }
   }
   const manifest = JSON.parse(readVersioned(iconLinks.find(link => link[1] === "manifest")[2]));
-  assert.equal(manifest.name, "Сила");
-  assert.equal(manifest.short_name, "Сила");
+  assert.equal(manifest.name, "СИЛА");
+  assert.equal(manifest.short_name, "СИЛА");
   assert.equal(manifest.display, "browser");
   assert.equal(new URL(manifest.start_url, base).href, base.href);
   assert.equal(new URL(manifest.scope, base).href, base.href);
