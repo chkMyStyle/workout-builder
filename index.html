@@ -17,6 +17,10 @@
   <script src="templates.js?v=f4d8f14465b5" defer></script>
   <script src="training-load.js?v=dfd48009c55b" defer></script>
   <script src="app.js?v=c88aa66a203d" defer></script>
+  <meta name="app-version" content="2026.12.25.1">
+  <style>
+    #applyUpdate { width:100%; min-height:46px; margin-top:12px; border:0; border-radius:8px; background:var(--accent); font-weight:700; }
+  </style>
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -50,6 +54,7 @@
 
   <div class="app-shell">
     <main>
+    <button type="button" id="applyUpdate" hidden>Обновить приложение</button>
       <section class="page-intro" aria-labelledby="page-title">
         <h1 id="page-title">Конструктор тренировок</h1>
         <a class="video-guide" href="https://youtu.be/zYtHivQqimU?si=A4vTKjiUTuAYr1Dl" target="_blank" rel="noopener noreferrer">
@@ -101,5 +106,31 @@
   </dialog>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript><p class="noscript">Для работы конструктора включите JavaScript в браузере.</p></noscript>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      const workers = navigator.serviceWorker;
+      const button = document.getElementById("applyUpdate");
+      const version = document.querySelector('meta[name="app-version"]').content;
+      const askVersion = () => workers.controller?.postMessage("get-version");
+
+      workers.addEventListener("message", event => {
+        if (event.source === workers.controller && event.data?.type === "app-version") {
+          button.hidden = event.data.version === version;
+        }
+      });
+      button.onclick = () => location.replace(new URL("./", location.href));
+      workers.addEventListener("controllerchange", askVersion);
+      workers.register("./sw.js", { updateViaCache: "none" }).then(registration => {
+        askVersion();
+        const check = () => {
+          if (navigator.onLine) registration.update().catch(() => {});
+        };
+        check();
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+        window.addEventListener("pageshow", event => { if (event.persisted) check(); });
+        window.addEventListener("online", check);
+      }).catch(() => {});
+    }
+  </script>
 </body>
 </html>
